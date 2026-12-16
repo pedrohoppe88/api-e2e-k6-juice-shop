@@ -1,0 +1,17 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente e segredos
+.env
+*.local.json
+
+# Relatórios e evidências geradas localmente
+cypress/screenshots/
+cypress/videos/
+newman/
+*.html
+*.log
+
+# SO / IDE
+.DS_Store
+.vscode/
