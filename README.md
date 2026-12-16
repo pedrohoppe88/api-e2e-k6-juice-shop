@@ -15,7 +15,7 @@ Na execução registrada, os oito requests foram enviados, mas duas das 18 asser
 | OWASP Juice Shop | API sob teste, em `http://localhost:3000` |
 | Docker Compose | Inicialização do alvo local pelo `docker-compose.yml` da raiz do repositório |
 
-A coleção usa o formato Postman Collection **schema v2.1.0** e está em [`api/postman/juice-shop.collection.json`](api/postman/juice-shop.collection.json).
+A coleção usa o formato Postman Collection **schema v2.1.0** e está em [`qa-juice-shop-suite/api/postman/juice-shop.collection.json`](qa-juice-shop-suite/api/postman/juice-shop.collection.json).
 
 ## Pré-requisitos
 
@@ -50,6 +50,6 @@ O alvo deve estar acessível em `http://localhost:3000`. Os dados de usuário, t
 
 ## Documentação
 
-- [Documentação da suíte de testes de API](docs/api-testing.md) — arquitetura, matriz de testes, variáveis, comandos e resultados Newman.
-- [BUG-001 — IDOR no carrinho](docs/bug-reports/BUG-001-idor-carrinho.md) — reprodução, impacto e recomendação de correção.
-- [BUG-002 — Quantidade negativa aceita](docs/bug-reports/BUG-002-quantidade-negativa-aceita.md) — reprodução, impacto e recomendação de correção.
+- [Documentação da suíte de testes de API](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/blob/main/docs/api-testing.md) — arquitetura, matriz de testes, variáveis, comandos e resultados Newman.
+- [BUG-001 — IDOR no carrinho](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/blob/main/docs/bug-reports/BUG-001-idor-carrinho.md) — reprodução, impacto e recomendação de correção.
+- [BUG-002 — Quantidade negativa aceita](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/blob/main/docs/bug-reports/BUG-002-quantidade-negativa-aceita.md) — reprodução, impacto e recomendação de correção.
