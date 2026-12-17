@@ -1,5 +1,7 @@
 # QA Juice Shop Suite
 
+> **Documentação principal do projeto:** [README da suíte QA Juice Shop](qa-juice-shop-suite/README.md) — visão geral, status, lições aprendidas e documentação técnica.
+
 ## Visão executiva
 
 Este projeto reúne testes automatizados para validar a API do [OWASP Juice Shop](http://localhost:3000), com foco em autenticação, busca de produtos, carrinho e cenários negativos de segurança e regra de negócio. A coleção Postman pode ser executada pela interface do Postman ou pela linha de comando com Newman.
@@ -50,6 +52,8 @@ O alvo deve estar acessível em `http://localhost:3000`. Os dados de usuário, t
 
 ## Documentação
 
-- [Documentação da suíte de testes de API](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/blob/main/docs/api-testing.md) — arquitetura, matriz de testes, variáveis, comandos e resultados Newman.
-- [BUG-001 — IDOR no carrinho](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/blob/main/docs/bug-reports/BUG-001-idor-carrinho.md) — reprodução, impacto e recomendação de correção.
-- [BUG-002 — Quantidade negativa aceita](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/blob/main/docs/bug-reports/BUG-002-quantidade-negativa-aceita.md) — reprodução, impacto e recomendação de correção.
+- [README da suíte QA Juice Shop](qa-juice-shop-suite/README.md) — visão geral executiva, stack, Status & Roadmap e lições aprendidas.
+- [Documentação da suíte de testes de API](qa-juice-shop-suite/docs/api-testing.md) — arquitetura, matriz de testes, variáveis, comandos e resultados Newman.
+- [Pipeline de CI/CD — GitHub Actions](qa-juice-shop-suite/docs/ci-cd-pipeline.md) — desenho, quality gate, monitoramento e evidências.
+- [BUG-001 — IDOR no carrinho](qa-juice-shop-suite/docs/bug-reports/BUG-001-idor-carrinho.md) — reprodução, impacto e recomendação de correção.
+- [BUG-002 — Quantidade negativa aceita](qa-juice-shop-suite/docs/bug-reports/BUG-002-quantidade-negativa-aceita.md) — reprodução, impacto e recomendação de correção.
