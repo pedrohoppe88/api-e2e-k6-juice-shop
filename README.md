@@ -4,9 +4,11 @@
 
 ## Visão executiva
 
-Este projeto reúne testes automatizados para validar a API do [OWASP Juice Shop](http://localhost:3000), com foco em autenticação, busca de produtos, carrinho e cenários negativos de segurança e regra de negócio. A coleção Postman pode ser executada pela interface do Postman ou pela linha de comando com Newman.
+Este projeto reúne testes automatizados para validar a API e as jornadas críticas no navegador do [OWASP Juice Shop](http://localhost:3000). A API é testada com Postman/Newman; os fluxos E2E são automatizados com Cypress. Os dois workflows do GitHub Actions são independentes.
 
 Na execução registrada, os oito requests foram enviados, mas duas das 18 asserções falharam por comportamentos reais do alvo: acesso não autorizado a outro carrinho (IDOR) e aceitação de quantidade negativa. Os testes mantêm o comportamento esperado como critério; não tratam esses resultados incorretos como sucesso.
+
+**Status de segurança:** vulnerabilidades detectadas, documentadas e reproduzíveis (`BUG-001` e `BUG-002`) — monitoramento contínuo via CI. Elas permanecem abertas no alvo; este projeto as identifica e acompanha, não altera a aplicação Juice Shop.
 
 ## Stack
 
@@ -14,6 +16,7 @@ Na execução registrada, os oito requests foram enviados, mas duas das 18 asser
 |---|---|
 | Postman | Desenho da coleção e scripts de pré-request e teste |
 | Newman | Execução da coleção em linha de comando |
+| Cypress | Execução headless dos cenários E2E no navegador |
 | OWASP Juice Shop | API sob teste, em `http://localhost:3000` |
 | Docker Compose | Inicialização do alvo local pelo `docker-compose.yml` da raiz do repositório |
 
@@ -50,10 +53,20 @@ npx newman run api/postman/juice-shop.collection.json
 
 O alvo deve estar acessível em `http://localhost:3000`. Os dados de usuário, token, carrinho e produto são gerados/obtidos durante a execução; não é necessário preencher esses valores manualmente.
 
+Para executar os testes E2E localmente, instale as dependências e rode Cypress a partir da raiz:
+
+```sh
+npm ci --prefix qa-juice-shop-suite
+npm run cy:run --prefix qa-juice-shop-suite
+```
+
+O resultado local validado foi de **8/8 cenários E2E aprovados (0 falhas) em 25s (local)**. Os workflows `api-tests.yml` e `e2e-tests.yml` executam separadamente no GitHub Actions.
+
 ## Documentação
 
 - [README da suíte QA Juice Shop](qa-juice-shop-suite/README.md) — visão geral executiva, stack, Status & Roadmap e lições aprendidas.
 - [Documentação da suíte de testes de API](qa-juice-shop-suite/docs/api-testing.md) — arquitetura, matriz de testes, variáveis, comandos e resultados Newman.
 - [Pipeline de CI/CD — GitHub Actions](qa-juice-shop-suite/docs/ci-cd-pipeline.md) — desenho, quality gate, monitoramento e evidências.
+- [Plano de testes E2E — Cypress e Gherkin](qa-juice-shop-suite/docs/e2e-test-plan.md) — cenários das jornadas de navegador.
 - [BUG-001 — IDOR no carrinho](qa-juice-shop-suite/docs/bug-reports/BUG-001-idor-carrinho.md) — reprodução, impacto e recomendação de correção.
 - [BUG-002 — Quantidade negativa aceita](qa-juice-shop-suite/docs/bug-reports/BUG-002-quantidade-negativa-aceita.md) — reprodução, impacto e recomendação de correção.
