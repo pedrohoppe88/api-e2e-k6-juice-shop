@@ -61,13 +61,25 @@ jobs:
 
       - name: Run security and negative tests
         continue-on-error: true
+        shell: bash
         run: |
+          set -o pipefail
           npx --yes newman run reports/runtime-collection.json \
             --folder "01 - Auth & Setup" \
             --folder "04 - Security & Negative" \
             --env-var "baseUrl=http://localhost:3000" \
             --reporters cli,junit \
-            --reporter-junit-export reports/newman-security.xml
+            --reporter-junit-export reports/newman-security.xml \
+            2>&1 | tee reports/newman-security.log
+
+      - name: Fail if security setup guard failed
+        if: always()
+        shell: bash
+        run: |
+          if [ -f reports/newman-security.log ] && grep -q "AssertionError in prerequest-script" reports/newman-security.log; then
+            echo "::error::The security suite did not receive a valid authToken or basketId."
+            exit 1
+          fi
 
       - name: Upload Newman reports
         if: always()

@@ -325,6 +325,22 @@
     },
     {
       "name": "04 - Security & Negative",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.expect(pm.collectionVariables.get('authToken')).to.be.a('string').and.not.be.empty;",
+              "const basketId = pm.collectionVariables.get('basketId');",
+              "pm.expect(basketId).to.satisfy((value) =>",
+              "    (typeof value === 'string' && value.trim().length > 0) ||",
+              "    (typeof value === 'number' && Number.isFinite(value) && value > 0)",
+              ");"
+            ]
+          }
+        }
+      ],
       "item": [
         {
           "name": "Add Item - Negative Quantity",

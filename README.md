@@ -60,7 +60,7 @@ npm ci --prefix qa-juice-shop-suite
 npm run cy:run --prefix qa-juice-shop-suite
 ```
 
-O resultado local validado foi de **8/8 cenários E2E aprovados (0 falhas) em 25s (local)**. No GitHub Actions, os **8/8 cenários também passaram**: o passo Cypress levou `17s` e o job completo `49s` no `ubuntu-latest` ([execução E2E](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49967361321)). Os workflows `api-tests.yml` e `e2e-tests.yml` executam separadamente no GitHub Actions.
+O resultado local validado foi de **8/8 cenários E2E aprovados (0 falhas) em 25s (local)**. No GitHub Actions, os **8/8 cenários também passaram**: o passo Cypress levou `17s` na [execução inicial](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49967361321) e `26s` na [reexecução](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49968142531). O job completo da execução inicial levou `49s`; os workflows `api-tests.yml` e `e2e-tests.yml` executam separadamente.
 
 ## Documentação
 

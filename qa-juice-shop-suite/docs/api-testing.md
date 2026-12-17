@@ -19,6 +19,8 @@ A coleção está em [`api/postman/juice-shop.collection.json`](../api/postman/j
 | `04 - Security & Negative` | `GET /rest/basket/{{basketId}}` — Get Basket - Unauthenticated | Envia a requisição sem token e espera `401 Unauthorized`. |
 | `04 - Security & Negative` | `GET /rest/basket/1` — Get Basket - IDOR (Acessar de outro user) | Envia o token do usuário recém-criado para tentar acessar o carrinho `1`; espera `401` ou `403`. |
 
+Antes de cada request da pasta `04`, um pre-request valida `authToken` como string não vazia e `basketId` como número positivo ou string não vazia. O Juice Shop retorna `bid` numérico; por isso, exigir que `basketId` seja string rejeitaria uma sessão válida.
+
 ### Fluxo de dados
 
 1. O pre-request de registro cria um e-mail com timestamp para evitar colisão entre execuções e usuários já existentes. A senha também é armazenada como variável de coleção para o login seguinte.
@@ -51,29 +53,33 @@ Requisitos: Docker/Compose, Node.js/npm com `npx`, porta `3000` livre e o Juice 
 
 ## Resultado registrado
 
-Execução informada com Newman:
+Execução local da coleção atual com Newman:
 
 | Métrica | Resultado |
 |---|---:|
 | Iterations | 1 (0 failed) |
 | Requests | 8 (0 failed) |
 | Test-scripts | 8 |
-| Pre-request scripts | 1 |
+| Pre-request scripts | 4 |
 | Assertions | 18 executadas: 16 aprovadas e 2 falharam |
-| Duração total | 1080ms |
-| Dados recebidos | 6.08kB (aprox.) |
-| Tempo médio de resposta | 29ms |
-| Mínimo / máximo | 5ms / 81ms |
-| Desvio padrão | 22ms |
+| Duração total | 1585ms |
+| Dados recebidos | 6.09kB (aprox.) |
+| Tempo médio de resposta | 91ms |
+| Mínimo / máximo | 7ms / 381ms |
+| Desvio padrão | 112ms |
 
 **Interpretação:** `Requests: 8 (0 failed)` indica que os requests foram executados sem falha de transporte registrada pelo Newman; não significa que todas as asserções passaram. Duas verificações de comportamento falharam devido a bugs comprovados no alvo: o teste IDOR recebeu `200 OK`, e o teste de quantidade negativa também recebeu `200 OK`. Os testes mantêm os resultados seguros/corretos como critério e não foram alterados para aceitar `200` ou `500`.
 
+Se uma variável de setup estiver inválida, a asserção de pre-request gera `AssertionError in prerequest-script` e Newman encerra com código diferente de zero. Newman ainda pode enviar a requisição após esse erro; no CI, uma etapa posterior identifica o erro do guard e reprova o job. Assim, os requests de bugs conhecidos continuam em monitoramento não bloqueante, mas um setup inválido não passa despercebido.
+
 ## Bugs encontrados
 
-| ID | Severidade / prioridade sugerida | Evidência resumida | Relatório |
-|---|---|---|---|
-| BUG-001 | Alta / P1 | Com JWT de usuário dono do carrinho `8`, `GET /rest/basket/1` respondeu `200 OK` com 2.41kB, em vez de `401`/`403`. | [BUG-001 — IDOR no carrinho](bug-reports/BUG-001-idor-carrinho.md) |
-| BUG-002 | Média / P2 | `POST /api/BasketItems` com `ProductId: 2` e `quantity: -5` respondeu `200 OK`, em vez de `400`/`422`. | [BUG-002 — Quantidade negativa aceita](bug-reports/BUG-002-quantidade-negativa-aceita.md) |
+As vulnerabilidades abaixo foram detectadas, documentadas e permanecem abertas e reproduzíveis no alvo — monitoramento contínuo via CI. A suíte comprova os comportamentos; não corrige a aplicação Juice Shop.
+
+| ID | Status | Severidade / prioridade sugerida | Evidência resumida | Relatório |
+|---|---|---|---|---|
+| BUG-001 | Aberto / reproduzível | Alta / P1 | Com JWT de usuário dono do carrinho `8`, `GET /rest/basket/1` respondeu `200 OK` com 2.41kB, em vez de `401`/`403`. | [BUG-001 — IDOR no carrinho](bug-reports/BUG-001-idor-carrinho.md) |
+| BUG-002 | Aberto / reproduzível | Média / P2 | `POST /api/BasketItems` com `ProductId: 2` e `quantity: -5` respondeu `200 OK`, em vez de `400`/`422`. | [BUG-002 — Quantidade negativa aceita](bug-reports/BUG-002-quantidade-negativa-aceita.md) |
 
 As classificações de severidade/prioridade são recomendações para triagem, baseadas no impacto descrito; o time responsável deve confirmar a classificação conforme os critérios do produto.
 

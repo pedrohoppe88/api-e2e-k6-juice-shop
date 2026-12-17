@@ -33,11 +33,9 @@ flowchart LR
     F --> G[Artifacts JUnit<br/>newman-api-reports]
 ```
 
-### Desalinhamento importante no workflow versionado
+### Estado do workflow versionado
 
-O diagrama e as métricas de Segurança & Negativos desta página descrevem a execução validada com as pastas `01` e `04` na segunda chamada do Newman. **No momento desta documentação, o arquivo `.github/workflows/api-tests.yml` ainda executa somente a pasta `04` sobre `reports/runtime-collection.json` e não repete `01`.** Essa diferença pode deixar `authToken` e `basketId` sem valor na segunda execução e invalidar as verificações de segurança.
-
-O workflow não foi alterado nesta entrega. Portanto, as métricas abaixo são evidência da execução corrigida/validada, não uma afirmação de que a configuração atualmente versionada já a reproduz. Para alinhar o CI, a segunda chamada precisa executar `--folder "01 - Auth & Setup"` antes de `--folder "04 - Security & Negative"`; essa alteração fica pendente no arquivo de workflow.
+O workflow versionado executa `01 - Auth & Setup` antes de `04 - Security & Negative` na segunda chamada do Newman. Isso gera novamente usuário, JWT e `basketId` no mesmo processo antes dos cenários de segurança e evita depender de valores exportados entre execuções. A configuração corrigida foi executada no GitHub Actions: [execução da API](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49968142486).
 
 ## Etapas e decisões de arquitetura
 
@@ -49,11 +47,9 @@ O workflow exporta a coleção executada para `reports/runtime-collection.json` 
 
 ### 2. Segurança & Negativos — monitoramento
 
-A execução validada combina `01 - Auth & Setup` com `04 - Security & Negative`. Repetir `01` no começo cria uma identidade de teste para essa execução e prepara `authToken` e `basketId` válidos antes dos cenários negativos. As asserções de `BUG-001` e `BUG-002` continuam verificando o comportamento seguro/correto, embora os bugs conhecidos façam essas asserções falharem no alvo atual.
+A execução combina `01 - Auth & Setup` com `04 - Security & Negative`. Repetir `01` no começo cria uma identidade de teste para essa execução e prepara `authToken` e `basketId` válidos antes dos cenários negativos. O pre-request da pasta `04` também valida essas variáveis. A etapa seguinte falha se Newman registrar `AssertionError in prerequest-script`; assim, `continue-on-error` tolera as asserções conhecidas de BUG-001/002, mas não um setup de segurança inválido.
 
-`continue-on-error: true` impede que essas falhas conhecidas mantenham o CI permanentemente vermelho e sejam ignoradas pelo time. Elas continuam visíveis no log e no relatório `reports/newman-security.xml`, permitindo acompanhar a correção sem mascarar os critérios de teste. A etapa funcional não tem `continue-on-error` e continua sendo o gate obrigatório.
-
-> **Atenção:** no workflow versionado atualmente, a segunda chamada ainda seleciona apenas `04` a partir da coleção exportada. A execução descrita nesta seção, que inclui `01`, requer a sincronização indicada no aviso acima.
+`continue-on-error: true` impede que as falhas conhecidas de regra de negócio e autorização mantenham o CI permanentemente vermelho. Elas continuam visíveis no log e no relatório `reports/newman-security.xml`, sem relaxar os critérios dos testes. Um erro do guard é detectado por uma etapa separada e reprova o job; a etapa funcional também continua sendo um gate obrigatório.
 
 ### Relatórios
 
@@ -80,11 +76,13 @@ O `✓` do IDOR era um **falso positivo**, não evidência de que o bug estava c
 
 ### Correção adotada na execução validada
 
-Na segunda chamada, executar primeiro `--folder "01 - Auth & Setup"` e depois `--folder "04 - Security & Negative"`. Assim, o registro e o login criam massa de teste limpa e produzem um JWT e um `basketId` válidos imediatamente antes dos testes de segurança. A chamada usa cinco requests no total: os dois de autenticação/setup e os três cenários da pasta de segurança.
+Na segunda chamada, o workflow executa primeiro `--folder "01 - Auth & Setup"` e depois `--folder "04 - Security & Negative"`. Assim, o registro e o login criam massa de teste limpa e produzem um JWT e um `basketId` válidos imediatamente antes dos testes de segurança. A chamada usa cinco requests no total: os dois de autenticação/setup e os três cenários da pasta de segurança.
 
-O workflow versionado ainda não contém esse encadeamento; consulte o aviso de desalinhamento acima. Os comandos locais abaixo reproduzem a execução corrigida que gerou as métricas desta página.
+Esse encadeamento está presente em `.github/workflows/api-tests.yml`; os comandos locais abaixo reproduzem a mesma sequência.
 
-## Métricas da última execução validada
+## Métricas da execução local de referência
+
+Os números abaixo são de uma execução local e não representam a duração no GitHub Actions. A execução real da API no GitHub está vinculada em [Estado do workflow versionado](#estado-do-workflow-versionado).
 
 ### Quality Gate Funcional — pastas `01`, `02` e `03`
 
