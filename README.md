@@ -106,3 +106,14 @@ Os testes k6 registrados são: smoke, load, stress e concorrência no carrinho. 
 | Stress Test (`até 150 VUs — saturação`) | Concorrência no carrinho (`10 VUs simultâneos`) |
 |---|---|
 | ![Grafana Stress](qa-juice-shop-suite/docs/assets/k6-grafana-stress.png) | ![Grafana Concurrency](qa-juice-shop-suite/docs/assets/k6-grafana-concurrency.png) |
+
+#### Resultados consolidados dos testes k6 (Docker local)
+
+| Teste | Perfil / VUs | Requests | Iterações | Checks | Falha HTTP | Média | `p(95)` | Máximo | Thresholds / Observação |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `smoke-test.js` | 3 VUs / 30s | 1.021 | 509 | 2.036 / 2.036 (100%) | 0.00% | 88.25ms | 159.66ms | 277.45ms | ✅ Passou (`p(95)<500`, `failed<0.01`) |
+| `load-test.js` | até 30 VUs / 3m30s | 3.333 | 1.110 | 3.330 / 3.330 (100%) | 0.00% | 226.63ms | 904.98ms | 2.40s | ⚠️ `failed<0.01` ✅ / `p(95)<800` ❌ |
+| `stress-test.js` | até 150 VUs / 4m30s | 8.813 | 4.405 | 8.810 / 8.810 (100%) | 0.00% | 1.95s | 3.92s | 8.01s | ⚠️ `failed<0.05` ✅ / `p(95)<1500` ❌ (saturação em ~36 req/s) |
+| `concurrency-basket.js` | 10 VUs / 1 iter cada | 14 | 10 | 10 / 30 (33.33%*) | 64.28% (9/14) | 94.83ms | 124.78ms | 124.98ms | Race condition: 1x `200`, 9x `500`, 0x `400/409/422` (`matchingRecords=1`, `matchingQuantity=1`) |
+
+*\*No `concurrency-basket.js`, cada uma das 10 requisições avalia 3 checks mutuamente exclusivos (`200`, `400/409/422` e `500`), totalizando 10/30.*

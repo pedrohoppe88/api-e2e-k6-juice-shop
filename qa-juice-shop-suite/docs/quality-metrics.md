@@ -217,16 +217,16 @@ Perfil executado: rampa para 15 VUs, platô de 15 VUs, rampa para 30 VUs, platô
 |---|---:|
 | VUs máximos | 30 |
 | Duração | 3m30s |
-| Iterações | 1162 |
-| Requests | 3489 |
-| Checks | 3486 aprovados; 0 falhas |
+| Iterações | 1110 |
+| Requests | 3333 (15.75/s) |
+| Checks | 3330 aprovados; 0 falhas |
 | HTTP com falha | 0.00% |
-| Tempo médio | 173.06ms |
-| P95 | 719.83ms |
-| P90 | 487.80ms |
-| Mínimo / máximo | 7.31ms / 2.15s |
+| Tempo médio | 226.63ms |
+| P95 | 904.98ms |
+| P90 | 610.51ms |
+| Mínimo / máximo | 7.48ms / 2.40s |
 
-Os thresholds `p(95)<800` e `http_req_failed rate<0.01` passaram.
+O threshold `http_req_failed rate<0.01` passou e o threshold `http_req_duration p(95)<800` foi ultrapassado (`904.98ms`).
 
 ### K6 — stress local via Docker
 
@@ -236,16 +236,16 @@ O teste concluiu todas as rampas até 150 VUs e não interrompeu o stress ao deg
 |---|---:|
 | VUs máximos | 150 |
 | Duração | 4m30s |
-| Iterações | 3562 |
-| Requests | 7127 |
-| Checks | 7124 aprovados; 0 falhas |
+| Iterações | 4405 |
+| Requests | 8813 (32.56/s) |
+| Checks | 8810 aprovados; 0 falhas |
 | HTTP com falha | 0.00% |
-| Tempo médio | 2.43s |
-| P95 | 5.67s |
-| P90 | 5.16s |
-| Máximo | 11.80s |
+| Tempo médio | 1.95s |
+| P95 | 3.92s |
+| P90 | 3.67s |
+| Mínimo / máximo | 10.56ms / 8.01s |
 
-O ponto de saturação observado foi a degradação de latência: p95 passou de `1.5s` para `5.67s`, enquanto nenhuma resposta foi marcada como falha HTTP.
+O ponto de saturação observado foi a degradação de latência com platô em ~36 req/s no Grafana: p95 passou de `1.5s` para `3.92s`, enquanto nenhuma resposta foi marcada como falha HTTP.
 
 ### K6 — concorrência no carrinho
 
@@ -264,9 +264,12 @@ Esse cenário confirmou concorrência com duplicidade mas sem controle de confli
 
 ## Evidência gráfica
 
-O dashboard Grafana apresenta VUs, taxa de requests, duração p99, falha HTTP, checks e total de requests.
+O dashboard Grafana apresenta VUs, taxa de requests, duração p99 e falha HTTP para os perfis executados:
 
-![Dashboard Grafana com métricas k6](assets/k6-grafana-smoke.png)
+- ![Dashboard Grafana — Smoke](assets/k6-grafana-smoke.png)
+- ![Dashboard Grafana — Load](assets/k6-grafana-load.png)
+- ![Dashboard Grafana — Stress](assets/k6-grafana-stress.png)
+- ![Dashboard Grafana — Concorrência](assets/k6-grafana-concurrency.png)
 
 ## Métricas ainda não disponíveis
 
@@ -274,7 +277,6 @@ Este repositório ainda não possui evidência registrada para:
 
 - cobertura de código;
 - taxa percentual de flaky tests;
-- P95 do tempo de resposta;
 - cobertura por requisito de negócio;
 - MTTR da automação;
 - quantidade de regressões detectadas em Pull Requests;
