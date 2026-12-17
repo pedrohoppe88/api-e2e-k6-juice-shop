@@ -64,6 +64,7 @@ Os cenários E2E seguem BDD/Gherkin em português e são automatizados em Cypres
 - [Testes de API — Postman e Newman](docs/api-testing.md)
 - [Pipeline de CI/CD — GitHub Actions](docs/ci-cd-pipeline.md)
 - [Plano de testes E2E — Cypress e Gherkin](docs/e2e-test-plan.md)
+- [Métricas e maturidade de qualidade](docs/quality-metrics.md)
 - [BUG-001 — IDOR no carrinho](docs/bug-reports/BUG-001-idor-carrinho.md)
 - [BUG-002 — Quantidade negativa aceita](docs/bug-reports/BUG-002-quantidade-negativa-aceita.md)
 - [README do repositório](../README.md)

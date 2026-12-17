@@ -1,0 +1,84 @@
+name: Performance Tests (k6)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      test_type:
+        description: Performance test to run
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - load
+          - concurrency
+
+permissions:
+  contents: read
+
+jobs:
+  performance-tests:
+    runs-on: ubuntu-latest
+    services:
+      juice-shop:
+        image: bkimminich/juice-shop
+        ports:
+          - 3000:3000
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for Juice Shop
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent http://localhost:3000 > /dev/null; then
+              echo "Juice Shop is ready."
+              exit 0
+            fi
+            echo "Waiting for Juice Shop (attempt ${attempt}/30)..."
+            sleep 2
+          done
+
+          echo "Juice Shop did not become ready after 30 attempts."
+          exit 1
+
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run selected k6 test
+        shell: bash
+        run: |
+          TEST_TYPE="${{ github.event_name == 'workflow_dispatch' && inputs.test_type || 'smoke' }}"
+
+          case "$TEST_TYPE" in
+            load)
+              SCRIPT="load-test.js"
+              ;;
+            concurrency)
+              SCRIPT="concurrency-basket.js"
+              ;;
+            smoke|*)
+              SCRIPT="smoke-test.js"
+              ;;
+          esac
+
+          k6 run \
+            -e BASE_URL=http://localhost:3000 \
+            "qa-juice-shop-suite/performance/k6/$SCRIPT" \
+            --summary-export=k6-summary.json
+
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-performance-summary
+          path: k6-summary.json
+          if-no-files-found: warn
