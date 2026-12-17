@@ -2,9 +2,24 @@
 
 ## Objetivo
 
-A pipeline automatiza os testes da API do OWASP Juice Shop em um runner `ubuntu-latest`, inicia o alvo como serviço Docker e publica relatórios JUnit para inspeção no GitHub Actions.
+Este projeto possui dois workflows independentes no GitHub Actions: um para os testes de API com Newman e outro para as jornadas E2E com Cypress. Cada workflow tem seus próprios jobs e execução; nenhum depende do resultado do outro.
 
-O workflow está em [`.github/workflows/api-tests.yml`](../../.github/workflows/api-tests.yml). Os gatilhos configurados são `push` e `pull_request` direcionados à branch `main`, além de `workflow_dispatch` para execução manual.
+O workflow de API está em [`.github/workflows/api-tests.yml`](../../.github/workflows/api-tests.yml) e inicia o alvo como serviço Docker no runner `ubuntu-latest`, publicando relatórios JUnit.
+
+O workflow E2E está em [`.github/workflows/e2e-tests.yml`](../../.github/workflows/e2e-tests.yml). Ambos são acionados por `push` e `pull_request` direcionados à branch `main`, além de `workflow_dispatch` para execução manual.
+
+## Workflow E2E — Cypress
+
+O job E2E roda em `ubuntu-latest`, inicia `bkimminich/juice-shop` como serviço na porta `3000`, aguarda o healthcheck HTTP e instala as dependências de `qa-juice-shop-suite` com `npm ci`. Em seguida, executa as quatro specs headless com `npm run cy:run`.
+
+| Etapa | Ação |
+|---|---|
+| Preparação | Checkout do repositório, Node.js 20 e cache npm baseado em `qa-juice-shop-suite/package-lock.json` |
+| Serviço | Juice Shop em container Docker, publicado em `localhost:3000` |
+| Testes | `npm ci` e `npm run cy:run` dentro de `qa-juice-shop-suite` |
+| Evidência de falha | Em caso de falha, tenta publicar `qa-juice-shop-suite/cypress/screenshots` no artefato `cypress-screenshots` |
+
+As capturas de tela são publicadas somente quando o job falha. Esse workflow é separado do pipeline Newman: cada um executa e reporta seus próprios testes, sem depender do outro.
 
 ## Fluxo da execução validada
 

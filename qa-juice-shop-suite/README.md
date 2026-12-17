@@ -1,12 +1,12 @@
 # QA Juice Shop Suite
 
-[![API Tests](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/api-tests.yml/badge.svg)](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/api-tests.yml)
+[![API Tests](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/api-tests.yml/badge.svg)](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/api-tests.yml) [![E2E Tests (Cypress)](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/e2e-tests.yml/badge.svg)](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/e2e-tests.yml)
 
 ## Visão geral
 
-Suíte de qualidade para a API do OWASP Juice Shop, com testes funcionais e cenários de segurança executados com Postman/Newman. A automação no GitHub Actions inicia o alvo em container, executa o quality gate funcional e publica relatórios JUnit.
+Suíte de qualidade para o OWASP Juice Shop, com testes funcionais e cenários de segurança da API executados com Postman/Newman, além de jornadas críticas de navegador automatizadas com Cypress. Os dois pipelines do GitHub Actions são independentes: `api-tests.yml` cobre a API e `e2e-tests.yml` executa os testes E2E.
 
-> **Resumo para Tech Leads e recrutadores:** suíte reproduzível, validação de contratos e autorização, bugs reportados com evidências e pipeline com separação explícita entre regressões funcionais e vulnerabilidades conhecidas em monitoramento.
+> **Resumo para Tech Leads e recrutadores:** suíte reproduzível, validação de contratos e autorização, bugs reportados com evidências e testes E2E de jornadas críticas; os workflows de API e Cypress rodam de forma independente.
 
 ## Stack
 
@@ -14,6 +14,7 @@ Suíte de qualidade para a API do OWASP Juice Shop, com testes funcionais e cen�
 |---|---|
 | Postman Collection v2.1.0 | Definição dos requests, variáveis e asserções |
 | Newman | Execução CLI e relatórios JUnit |
+| Cypress | Automação E2E em navegador, em modo headless no CI |
 | GitHub Actions | CI em `ubuntu-latest`, acionado por `push`, `pull_request` na `main` ou execução manual |
 | Docker | Execução local do Juice Shop; serviço no CI |
 | OWASP Juice Shop | API alvo em `http://localhost:3000` |
@@ -23,6 +24,7 @@ Suíte de qualidade para a API do OWASP Juice Shop, com testes funcionais e cen�
 - Docker com Docker Compose.
 - Node.js e npm (`npx`).
 - Porta `3000` disponível.
+- Para os testes E2E: dependências npm instaladas em `qa-juice-shop-suite` (`npm ci`).
 
 Na raiz deste repositório, inicie o alvo e execute a coleção completa:
 
@@ -33,12 +35,19 @@ npx --yes newman run qa-juice-shop-suite/api/postman/juice-shop.collection.json
 
 Consulte [Execução local da pipeline](docs/ci-cd-pipeline.md#executar-localmente) para rodar separadamente o quality gate e os cenários de segurança, com os mesmos argumentos e relatórios do CI.
 
-Os cenários E2E seguem BDD/Gherkin em português; a automação planejada será feita em Cypress puro.
+Para executar os testes E2E após iniciar o Juice Shop:
+
+```sh
+npm ci --prefix qa-juice-shop-suite
+npm run cy:run --prefix qa-juice-shop-suite
+```
+
+Os cenários E2E seguem BDD/Gherkin em português e são automatizados em Cypress puro. Os workflows `api-tests.yml` e `e2e-tests.yml` são independentes no GitHub Actions.
 
 ## Status & Roadmap
 
 - ✅ Testes de API, Segurança & CI/CD concluídos
-- 🔜 Testes E2E com Cypress
+- ✅ **E2E (Cypress):** `8/8` cenários aprovados (`0` falhas) em `25s` (`auth.cy.js`: 3/3 em 9s, `basket.cy.js`: 2/2 em 8s, `search.cy.js`: 2/2 em 3s, `session.cy.js`: 1/1 em 4s).
 
 ## Lições Aprendidas e Decisões Técnicas
 
