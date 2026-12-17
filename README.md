@@ -2,7 +2,7 @@
 
 > **Documentação principal do projeto:** [README da suíte QA Juice Shop](qa-juice-shop-suite/README.md) — visão geral, status, lições aprendidas e documentação técnica.
 
-## Visão executiva
+## Visão geral
 
 Este projeto reúne testes automatizados para validar a API, as jornadas críticas no navegador e o desempenho do [OWASP Juice Shop](http://localhost:3000). A API é testada com Postman/Newman, os fluxos E2E são automatizados com Cypress e os testes de performance usam k6. Os workflows do GitHub Actions são independentes.
 
