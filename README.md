@@ -4,7 +4,7 @@
 
 ## Visão executiva
 
-Este projeto reúne testes automatizados para validar a API e as jornadas críticas no navegador do [OWASP Juice Shop](http://localhost:3000). A API é testada com Postman/Newman; os fluxos E2E são automatizados com Cypress. Os dois workflows do GitHub Actions são independentes.
+Este projeto reúne testes automatizados para validar a API, as jornadas críticas no navegador e o desempenho do [OWASP Juice Shop](http://localhost:3000). A API é testada com Postman/Newman, os fluxos E2E são automatizados com Cypress e os testes de performance usam k6. Os workflows do GitHub Actions são independentes.
 
 Na execução registrada, os oito requests foram enviados, mas duas das 18 asserções falharam por comportamentos reais do alvo: acesso não autorizado a outro carrinho (IDOR) e aceitação de quantidade negativa. Os testes mantêm o comportamento esperado como critério; não tratam esses resultados incorretos como sucesso.
 
@@ -17,6 +17,8 @@ Na execução registrada, os oito requests foram enviados, mas duas das 18 asser
 | Postman | Desenho da coleção e scripts de pré-request e teste |
 | Newman | Execução da coleção em linha de comando |
 | Cypress | Execução headless dos cenários E2E no navegador |
+| k6 | Testes de smoke, carga, stress e concorrência |
+| Prometheus + Grafana | Exportação e visualização opcional das métricas k6 |
 | OWASP Juice Shop | API sob teste, em `http://localhost:3000` |
 | Docker Compose | Inicialização do alvo local pelo `docker-compose.yml` da raiz do repositório |
 
@@ -26,6 +28,7 @@ A coleção usa o formato Postman Collection **schema v2.1.0** e está em [`qa-j
 
 - Docker com Docker Compose.
 - Node.js e npm, incluindo `npx`, para executar o Newman.
+- k6 instalado ou disponível pela imagem Docker `grafana/k6`.
 - Acesso à internet na primeira execução, caso o `npx` precise obter o Newman.
 - Porta `3000` disponível para o Juice Shop.
 
@@ -61,6 +64,19 @@ npm run cy:run --prefix qa-juice-shop-suite
 ```
 
 O resultado local validado foi de **8/8 cenários E2E aprovados (0 falhas) em 25s (local)**. No GitHub Actions, os **8/8 cenários também passaram**: o passo Cypress levou `17s` na [execução inicial](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49967361321), `26s` na [segunda execução](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49968142531) e `31s` após a atualização do guard de setup ([execução](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49971279436)). O job completo da execução inicial levou `49s`; os workflows `api-tests.yml` e `e2e-tests.yml` executam separadamente.
+
+Para executar o smoke de performance via Docker:
+
+```sh
+docker run --rm `
+  -v "${PWD}/qa-juice-shop-suite/performance/k6:/scripts" `
+  -v "${PWD}:/output" `
+  -e BASE_URL=http://host.docker.internal:3000 `
+  grafana/k6:latest run /scripts/smoke-test.js `
+  --summary-export=/output/k6-summary.json
+```
+
+Os testes k6 registrados são: smoke, load, stress e concorrência no carrinho. Os resultados mostram que smoke e load passaram nos thresholds, stress degradou a latência até p95 de `5.67s` com 150 VUs e o teste de concorrência revelou `9` respostas `500` entre `10` requisições simultâneas.
 
 ## Documentação
 
