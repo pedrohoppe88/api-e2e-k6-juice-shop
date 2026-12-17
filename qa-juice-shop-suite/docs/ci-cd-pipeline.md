@@ -35,7 +35,7 @@ flowchart LR
 
 ### Estado do workflow versionado
 
-O workflow versionado executa `01 - Auth & Setup` antes de `04 - Security & Negative` na segunda chamada do Newman. Isso gera novamente usuário, JWT e `basketId` no mesmo processo antes dos cenários de segurança e evita depender de valores exportados entre execuções. A configuração corrigida foi executada no GitHub Actions: [execução da API](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49968142486).
+O workflow versionado executa `01 - Auth & Setup` antes de `04 - Security & Negative` na segunda chamada do Newman. Isso gera novamente usuário, JWT e `basketId` no mesmo processo antes dos cenários de segurança e evita depender de valores exportados entre execuções. A configuração com validação do guard e upload JUnit foi executada no GitHub Actions: [execução da API](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49971279556).
 
 ## Etapas e decisões de arquitetura
 

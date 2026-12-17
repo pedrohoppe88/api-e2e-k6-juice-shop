@@ -49,7 +49,7 @@ Os cenários E2E seguem BDD/Gherkin em português e são automatizados em Cypres
 - ✅ Testes funcionais de API, E2E e pipelines de CI concluídos
 - ⚠️ Vulnerabilidades detectadas, documentadas e reproduzíveis (`BUG-001` e `BUG-002`) — monitoramento contínuo via CI; permanecem abertas no alvo.
 - ✅ **E2E (Cypress):** `8/8` cenários aprovados (`0` falhas) em `25s` **(local)** (`auth.cy.js`: 3/3 em 9s, `basket.cy.js`: 2/2 em 8s, `search.cy.js`: 2/2 em 3s, `session.cy.js`: 1/1 em 4s).
-- ✅ **E2E no GitHub Actions:** `8/8` cenários aprovados (`0` falhas); o passo Cypress levou `17s` na [execução inicial](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49967361321) e `26s` na [reexecução](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49968142531). O job completo da execução inicial durou `49s`; os tempos variam entre execuções.
+- ✅ **E2E no GitHub Actions:** `8/8` cenários aprovados (`0` falhas); o passo Cypress levou `17s` na [execução inicial](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49967361321), `26s` na [segunda execução](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49968142531) e `31s` na [execução após o guard de setup](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49971279436). O job completo da execução inicial durou `49s`; os tempos variam entre execuções.
 
 ## Lições Aprendidas e Decisões Técnicas
 
