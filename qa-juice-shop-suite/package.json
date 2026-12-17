@@ -1,0 +1,19 @@
+{
+  "name": "qa-juice-shop-suite",
+  "version": "1.0.0",
+  "description": "[![API Tests](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/api-tests.yml/badge.svg)](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/workflows/api-tests.yml)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "cypress": "^16.6.0"
+  }
+}

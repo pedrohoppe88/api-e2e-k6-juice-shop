@@ -33,6 +33,8 @@ npx --yes newman run qa-juice-shop-suite/api/postman/juice-shop.collection.json
 
 Consulte [Execução local da pipeline](docs/ci-cd-pipeline.md#executar-localmente) para rodar separadamente o quality gate e os cenários de segurança, com os mesmos argumentos e relatórios do CI.
 
+Os cenários E2E seguem BDD/Gherkin em português; a automação planejada será feita em Cypress puro.
+
 ## Status & Roadmap
 
 - ✅ Testes de API, Segurança & CI/CD concluídos
@@ -50,6 +52,7 @@ Consulte [Execução local da pipeline](docs/ci-cd-pipeline.md#executar-localmen
 
 - [Testes de API — Postman e Newman](docs/api-testing.md)
 - [Pipeline de CI/CD — GitHub Actions](docs/ci-cd-pipeline.md)
+- [Plano de testes E2E — Cypress e Gherkin](docs/e2e-test-plan.md)
 - [BUG-001 — IDOR no carrinho](docs/bug-reports/BUG-001-idor-carrinho.md)
 - [BUG-002 — Quantidade negativa aceita](docs/bug-reports/BUG-002-quantidade-negativa-aceita.md)
 - [README do repositório](../README.md)
