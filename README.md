@@ -69,5 +69,6 @@ O resultado local validado foi de **8/8 cenários E2E aprovados (0 falhas) em 25
 - [Pipeline de CI/CD — GitHub Actions](qa-juice-shop-suite/docs/ci-cd-pipeline.md) — desenho, quality gate, monitoramento e evidências.
 - [Plano de testes E2E — Cypress e Gherkin](qa-juice-shop-suite/docs/e2e-test-plan.md) — cenários das jornadas de navegador.
 - [Métricas e maturidade de qualidade](qa-juice-shop-suite/docs/quality-metrics.md) — pirâmide, rastreabilidade, política de flaky tests e histórico observado.
+- [Testes de performance k6](qa-juice-shop-suite/performance/k6/README.md) — smoke, load, stress e concorrência.
 - [BUG-001 — IDOR no carrinho](qa-juice-shop-suite/docs/bug-reports/BUG-001-idor-carrinho.md) — reprodução, impacto e recomendação de correção.
 - [BUG-002 — Quantidade negativa aceita](qa-juice-shop-suite/docs/bug-reports/BUG-002-quantidade-negativa-aceita.md) — reprodução, impacto e recomendação de correção.

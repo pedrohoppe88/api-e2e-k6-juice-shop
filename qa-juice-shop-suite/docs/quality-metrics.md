@@ -207,6 +207,67 @@ Execução registrada com Docker Desktop e o Juice Shop acessível em `localhost
 
 O threshold `http_req_duration p(95)<500` passou e o threshold `http_req_failed rate<0.01` passou.
 
+Em uma execução adicional exportada ao Prometheus/Grafana, foram registradas `552` iterações, `1107` requests, `2208` checks aprovados, `0.00%` de falhas HTTP e p95 de `130.54ms`.
+
+### K6 — load local via Docker
+
+Perfil executado: rampa para 15 VUs, platô de 15 VUs, rampa para 30 VUs, platô de 30 VUs e ramp-down.
+
+| Métrica | Resultado |
+|---|---:|
+| VUs máximos | 30 |
+| Duração | 3m30s |
+| Iterações | 1162 |
+| Requests | 3489 |
+| Checks | 3486 aprovados; 0 falhas |
+| HTTP com falha | 0.00% |
+| Tempo médio | 173.06ms |
+| P95 | 719.83ms |
+| P90 | 487.80ms |
+| Mínimo / máximo | 7.31ms / 2.15s |
+
+Os thresholds `p(95)<800` e `http_req_failed rate<0.01` passaram.
+
+### K6 — stress local via Docker
+
+O teste concluiu todas as rampas até 150 VUs e não interrompeu o stress ao degradar. O threshold informativo de duração falhou ao atingir o ponto de saturação; o threshold de falha HTTP permaneceu aprovado.
+
+| Métrica | Resultado |
+|---|---:|
+| VUs máximos | 150 |
+| Duração | 4m30s |
+| Iterações | 3562 |
+| Requests | 7127 |
+| Checks | 7124 aprovados; 0 falhas |
+| HTTP com falha | 0.00% |
+| Tempo médio | 2.43s |
+| P95 | 5.67s |
+| P90 | 5.16s |
+| Máximo | 11.80s |
+
+O ponto de saturação observado foi a degradação de latência: p95 passou de `1.5s` para `5.67s`, enquanto nenhuma resposta foi marcada como falha HTTP.
+
+### K6 — concorrência no carrinho
+
+As 10 requisições iniciaram juntas para adicionar o mesmo `productId` ao mesmo `basketId`.
+
+| Resultado | Quantidade |
+|---|---:|
+| Respostas `200` | 1 |
+| Respostas `400/409/422` | 0 |
+| Respostas `500` | 9 |
+| Total de requisições | 14 |
+| Carrinho final | 1 registro |
+| Quantidade final do produto | 1 |
+
+Esse cenário confirmou concorrência com duplicidade mas sem controle de conflito: 9 das 10 tentativas falharam no servidor com `500`, e apenas 1 foi persistida no carrinho.
+
+## Evidência gráfica
+
+O dashboard Grafana apresenta VUs, taxa de requests, duração p99, falha HTTP, checks e total de requests.
+
+![Dashboard Grafana com métricas k6](assets/k6-grafana-smoke.png)
+
 ## Métricas ainda não disponíveis
 
 Este repositório ainda não possui evidência registrada para:

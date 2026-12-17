@@ -50,6 +50,7 @@ Os cenários E2E seguem BDD/Gherkin em português e são automatizados em Cypres
 - ⚠️ Vulnerabilidades detectadas, documentadas e reproduzíveis (`BUG-001` e `BUG-002`) — monitoramento contínuo via CI; permanecem abertas no alvo.
 - ✅ **E2E (Cypress):** `8/8` cenários aprovados (`0` falhas) em `25s` **(local)** (`auth.cy.js`: 3/3 em 9s, `basket.cy.js`: 2/2 em 8s, `search.cy.js`: 2/2 em 3s, `session.cy.js`: 1/1 em 4s).
 - ✅ **E2E no GitHub Actions:** `8/8` cenários aprovados (`0` falhas); o passo Cypress levou `17s` na [execução inicial](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49967361321), `26s` na [segunda execução](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49968142531) e `31s` na [execução após o guard de setup](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49971279436). O job completo da execução inicial durou `49s`; os tempos variam entre execuções.
+- ✅ **Performance k6 (local):** smoke passou com p95 de `159.66ms`; load passou com p95 de `719.83ms`; stress chegou a 150 VUs com p95 de `5.67s`; concorrência registrou 1 resposta `200` e 9 respostas `500`.
 
 ## Lições Aprendidas e Decisões Técnicas
 
@@ -65,6 +66,7 @@ Os cenários E2E seguem BDD/Gherkin em português e são automatizados em Cypres
 - [Pipeline de CI/CD — GitHub Actions](docs/ci-cd-pipeline.md)
 - [Plano de testes E2E — Cypress e Gherkin](docs/e2e-test-plan.md)
 - [Métricas e maturidade de qualidade](docs/quality-metrics.md)
+- [Testes de performance k6](performance/k6/README.md)
 - [BUG-001 — IDOR no carrinho](docs/bug-reports/BUG-001-idor-carrinho.md)
 - [BUG-002 — Quantidade negativa aceita](docs/bug-reports/BUG-002-quantidade-negativa-aceita.md)
 - [README do repositório](../README.md)
