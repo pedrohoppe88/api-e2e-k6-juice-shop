@@ -81,6 +81,64 @@ jobs:
             exit 1
           fi
 
+      - name: Publish Newman Step Summary
+        if: always()
+        shell: bash
+        run: |
+          python3 - << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import os
+          import xml.etree.ElementTree as ET
+
+          suites = [
+              ("Functional Quality Gate", "reports/newman-functional.xml", False),
+              ("Security & Negative", "reports/newman-security.xml", True),
+          ]
+
+          print("## Newman API Test Results\n")
+          print("| Suite | Tests | Passed | Failures | Errors | Duration | Status |")
+          print("|---|---:|---:|---:|---:|---:|---|")
+
+          failed_cases = []
+
+          for label, path, allow_known_fail in suites:
+              if not os.path.exists(path):
+                  print(f"| {label} | - | - | - | - | - | ⚠️ Report not found |")
+                  continue
+
+              tree = ET.parse(path)
+              root = tree.getroot()
+              testsuites = root.findall(".//testsuite") if root.tag != "testsuite" else [root]
+
+              tests = sum(int(ts.attrib.get("tests", 0)) for ts in testsuites)
+              failures = sum(int(ts.attrib.get("failures", 0)) for ts in testsuites)
+              errors = sum(int(ts.attrib.get("errors", 0)) for ts in testsuites)
+              duration = sum(float(ts.attrib.get("time", 0.0)) for ts in testsuites)
+              passed = max(0, tests - failures - errors)
+
+              if failures == 0 and errors == 0:
+                  status = "✅ Passed"
+              elif allow_known_fail and errors == 0:
+                  status = "⚠️ Known Failures"
+              else:
+                  status = "❌ Failed"
+
+              print(f"| {label} | {tests} | {passed} | {failures} | {errors} | {duration:.2f}s | {status} |")
+
+              for tc in root.findall(".//testcase"):
+                  for issue in tc.findall("failure") + tc.findall("error"):
+                      name = tc.attrib.get("name", "unknown")
+                      msg = (issue.attrib.get("message") or issue.text or "").strip().splitlines()[0][:140]
+                      failed_cases.append((label, name, msg))
+
+          if failed_cases:
+              print("\n### Assertions with failures\n")
+              print("| Suite | Testcase | Message |")
+              print("|---|---|---|")
+              for label, name, msg in failed_cases:
+                  safe_msg = msg.replace("|", "\\|")
+                  print(f"| {label} | `{name}` | {safe_msg} |")
+          EOF
+
       - name: Upload Newman reports
         if: always()
         uses: actions/upload-artifact@v4

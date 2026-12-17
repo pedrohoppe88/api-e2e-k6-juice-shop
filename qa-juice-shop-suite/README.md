@@ -73,7 +73,18 @@ Os cenários E2E seguem BDD/Gherkin em português e são automatizados em Cypres
 
 ## Evidências visuais
 
-Os caminhos abaixo ficam reservados para capturas futuras. Salve as imagens em `docs/assets/` e remova os comentários Markdown para exibi-las:
+### E2E (Cypress)
 
-<!-- ![Execução dos testes Newman](docs/assets/newman-run.png) -->
-<!-- ![Pipeline na aba GitHub Actions](docs/assets/github-actions.png) -->
+| Cadastro de usuário (`E2E-01`) | Busca no catálogo (`E2E-04`) | Carrinho e quantidade (`E2E-07`) |
+|---|---|---|
+| ![Cadastro E2E](docs/assets/cypress-auth-register.png) | ![Busca E2E](docs/assets/cypress-search-apple.png) | ![Carrinho E2E](docs/assets/cypress-basket-quantity.png) |
+
+### Performance & Concorrência (k6 + Prometheus + Grafana)
+
+| Smoke Test (`3 VUs / 30s`) | Load Test (`até 30 VUs`) |
+|---|---|
+| ![Grafana Smoke](docs/assets/k6-grafana-smoke.png) | ![Grafana Load](docs/assets/k6-grafana-load.png) |
+
+| Stress Test (`até 150 VUs — saturação`) | Concorrência no carrinho (`10 VUs simultâneos`) |
+|---|---|
+| ![Grafana Stress](docs/assets/k6-grafana-stress.png) | ![Grafana Concurrency](docs/assets/k6-grafana-concurrency.png) |

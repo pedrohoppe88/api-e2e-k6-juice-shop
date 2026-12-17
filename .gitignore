@@ -6,9 +6,12 @@ node_modules/
 *.local.json
 
 # Relatórios e evidências geradas localmente
-cypress/screenshots/
-cypress/videos/
+**/cypress/screenshots/
+**/cypress/videos/
+**/cypress/results/
 newman/
+reports/
+k6-*.json
 *.html
 *.log
 

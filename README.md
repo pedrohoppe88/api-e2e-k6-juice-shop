@@ -88,3 +88,21 @@ Os testes k6 registrados são: smoke, load, stress e concorrência no carrinho. 
 - [Testes de performance k6](qa-juice-shop-suite/performance/k6/README.md) — smoke, load, stress e concorrência.
 - [BUG-001 — IDOR no carrinho](qa-juice-shop-suite/docs/bug-reports/BUG-001-idor-carrinho.md) — reprodução, impacto e recomendação de correção.
 - [BUG-002 — Quantidade negativa aceita](qa-juice-shop-suite/docs/bug-reports/BUG-002-quantidade-negativa-aceita.md) — reprodução, impacto e recomendação de correção.
+
+## Evidências Visuais
+
+### E2E (Cypress)
+
+| Cadastro de usuário (`E2E-01`) | Busca no catálogo (`E2E-04`) | Carrinho e quantidade (`E2E-07`) |
+|---|---|---|
+| ![Cadastro E2E](qa-juice-shop-suite/docs/assets/cypress-auth-register.png) | ![Busca E2E](qa-juice-shop-suite/docs/assets/cypress-search-apple.png) | ![Carrinho E2E](qa-juice-shop-suite/docs/assets/cypress-basket-quantity.png) |
+
+### Performance & Concorrência (k6 + Prometheus + Grafana)
+
+| Smoke Test (`3 VUs / 30s`) | Load Test (`até 30 VUs`) |
+|---|---|
+| ![Grafana Smoke](qa-juice-shop-suite/docs/assets/k6-grafana-smoke.png) | ![Grafana Load](qa-juice-shop-suite/docs/assets/k6-grafana-load.png) |
+
+| Stress Test (`até 150 VUs — saturação`) | Concorrência no carrinho (`10 VUs simultâneos`) |
+|---|---|
+| ![Grafana Stress](qa-juice-shop-suite/docs/assets/k6-grafana-stress.png) | ![Grafana Concurrency](qa-juice-shop-suite/docs/assets/k6-grafana-concurrency.png) |

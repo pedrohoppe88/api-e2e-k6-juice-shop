@@ -75,6 +75,65 @@ jobs:
             "qa-juice-shop-suite/performance/k6/$SCRIPT" \
             --summary-export=k6-summary.json
 
+      - name: Publish k6 Step Summary
+        if: always()
+        shell: bash
+        env:
+          TEST_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_type || 'smoke' }}
+        run: |
+          python3 - << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import os
+
+          summary_path = "k6-summary.json"
+          test_type = os.environ.get("TEST_TYPE", "smoke")
+          print(f"## k6 Performance Test Results (`{test_type}`)\n")
+
+          if not os.path.exists(summary_path):
+              print("⚠️ k6 summary file not found (`k6-summary.json`).")
+              raise SystemExit(0)
+
+          with open(summary_path, "r", encoding="utf-8") as fh:
+              data = json.load(fh)
+
+          metrics = data.get("metrics", {})
+          vus_max = metrics.get("vus_max", {}).get("value", "-")
+          iterations = metrics.get("iterations", {}).get("count", 0)
+          http_reqs = metrics.get("http_reqs", {}).get("count", 0)
+          req_rate = metrics.get("http_reqs", {}).get("rate", 0.0)
+
+          checks = metrics.get("checks", {})
+          checks_pass = checks.get("passes", 0)
+          checks_fail = checks.get("fails", 0)
+
+          failed_rate = metrics.get("http_req_failed", {}).get("value", 0.0) * 100.0
+          dur = metrics.get("http_req_duration", {})
+          avg_ms = dur.get("avg", 0.0)
+          p95_ms = dur.get("p(95)", 0.0)
+          max_ms = dur.get("max", 0.0)
+
+          print("| Metric | Value |")
+          print("|---|---:|")
+          print(f"| Max VUs | {vus_max} |")
+          print(f"| Iterations | {iterations} |")
+          print(f"| HTTP Requests | {http_reqs} ({req_rate:.2f}/s) |")
+          print(f"| Checks | {checks_pass} passed / {checks_fail} failed |")
+          print(f"| HTTP Failed Rate | {failed_rate:.2f}% |")
+          print(f"| Duration (avg / p95 / max) | {avg_ms:.2f}ms / {p95_ms:.2f}ms / {max_ms:.2f}ms |")
+
+          thresholds = []
+          for metric_name, metric_data in metrics.items():
+              for expr, is_failed in metric_data.get("thresholds", {}).items():
+                  thresholds.append((metric_name, expr, "✅ Passed" if not is_failed else "❌ Failed"))
+
+          if thresholds:
+              print("\n### Thresholds\n")
+              print("| Metric | Condition | Status |")
+              print("|---|---|---|")
+              for metric_name, expr, status in thresholds:
+                  print(f"| `{metric_name}` | `{expr}` | {status} |")
+          EOF
+
       - name: Upload k6 summary
         if: always()
         uses: actions/upload-artifact@v4

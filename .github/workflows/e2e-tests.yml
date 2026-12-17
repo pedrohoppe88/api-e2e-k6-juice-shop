@@ -55,6 +55,45 @@ jobs:
         working-directory: qa-juice-shop-suite
         run: npm run cy:run
 
+      - name: Publish Cypress Step Summary
+        if: always()
+        shell: bash
+        run: |
+          python3 - << 'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import os
+
+          summary_path = "qa-juice-shop-suite/cypress/results/summary.json"
+          print("## Cypress E2E Test Results\n")
+
+          if not os.path.exists(summary_path):
+              print("⚠️ Cypress summary file not found (`cypress/results/summary.json`).")
+              raise SystemExit(0)
+
+          with open(summary_path, "r", encoding="utf-8") as fh:
+              data = json.load(fh)
+
+          print("| Spec | Tests | Passed | Failed | Skipped | Duration | Status |")
+          print("|---|---:|---:|---:|---:|---:|---|")
+
+          for run in data.get("runs", []):
+              duration_s = run.get("durationMs", 0) / 1000.0
+              skipped = run.get("pending", 0) + run.get("skipped", 0)
+              status = "✅ Passed" if run.get("failures", 0) == 0 else "❌ Failed"
+              print(
+                  f"| `{run.get('spec')}` | {run.get('tests', 0)} | {run.get('passes', 0)} "
+                  f"| {run.get('failures', 0)} | {skipped} | {duration_s:.2f}s | {status} |"
+              )
+
+          total_duration_s = data.get("totalDurationMs", 0) / 1000.0
+          total_skipped = data.get("totalPending", 0) + data.get("totalSkipped", 0)
+          total_status = "✅ Passed" if data.get("totalFailed", 0) == 0 else "❌ Failed"
+          print(
+              f"| **Total** | **{data.get('totalTests', 0)}** | **{data.get('totalPassed', 0)}** "
+              f"| **{data.get('totalFailed', 0)}** | **{total_skipped}** | **{total_duration_s:.2f}s** | **{total_status}** |"
+          )
+          EOF
+
       - name: Upload Cypress screenshots
         if: failure()
         uses: actions/upload-artifact@v4
