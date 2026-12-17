@@ -49,6 +49,7 @@ Os cenários E2E seguem BDD/Gherkin em português e são automatizados em Cypres
 - ✅ Testes funcionais de API, E2E e pipelines de CI concluídos
 - ⚠️ Vulnerabilidades detectadas, documentadas e reproduzíveis (`BUG-001` e `BUG-002`) — monitoramento contínuo via CI; permanecem abertas no alvo.
 - ✅ **E2E (Cypress):** `8/8` cenários aprovados (`0` falhas) em `25s` **(local)** (`auth.cy.js`: 3/3 em 9s, `basket.cy.js`: 2/2 em 8s, `search.cy.js`: 2/2 em 3s, `session.cy.js`: 1/1 em 4s).
+- ✅ **E2E no GitHub Actions:** `8/8` cenários aprovados (`0` falhas); passo Cypress em `17s` e job completo em `49s` no `ubuntu-latest` ([execução](https://github.com/pedrohoppe88/api-e2e-k6-juice-shop/actions/runs/49967361321)).
 
 ## Lições Aprendidas e Decisões Técnicas
 
