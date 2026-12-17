@@ -63,6 +63,7 @@ jobs:
         continue-on-error: true
         run: |
           npx --yes newman run reports/runtime-collection.json \
+            --folder "01 - Auth & Setup" \
             --folder "04 - Security & Negative" \
             --env-var "baseUrl=http://localhost:3000" \
             --reporters cli,junit \
